@@ -10,8 +10,16 @@ dotenv.config();
 const app = express();
 const PORT = process.env.PORT || 5000;
 
-// Middleware
-app.use(cors());
+// --- THIS IS THE FIX ---
+// We are telling the server to only allow requests from your live frontend.
+// **IMPORTANT**: Replace the URL with your actual Vercel frontend URL.
+const corsOptions = {
+  origin: 'https://portfolio-frontend-91eun5vjp-rohits-projects-005daf34.vercel.app/', 
+  optionsSuccessStatus: 200
+};
+app.use(cors(corsOptions));
+// --------------------
+
 app.use(express.json());
 
 // Connect to MongoDB
