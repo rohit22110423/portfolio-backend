@@ -10,11 +10,13 @@ const projectSchema = new mongoose.Schema({
     type: String,
     required: true
   },
+
   // Added for the detailed modal view
   longDescription: {
     type: String,
     required: true
   },
+  
   // Added to show technologies used
   tech: {
     type: [String],

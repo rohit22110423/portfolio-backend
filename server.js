@@ -1,37 +1,32 @@
-import express from 'express';
-import mongoose from 'mongoose';
-import cors from 'cors';
-import dotenv from 'dotenv';
-import apiRoutes from './routes/api.js';
+import express from "express";
+import mongoose from "mongoose";
+import cors from "cors";
+import dotenv from "dotenv";
+import apiRoutes from "./routes/api.js";
+import contactRoutes from "./routes/contact.js";
 
-// Load environment variables
 dotenv.config();
 
 const app = express();
 const PORT = process.env.PORT || 5000;
 
-// --- THIS IS THE FIX ---
-// We are telling the server to only allow requests from your live frontend.
-// **IMPORTANT**: Replace the URL with your actual Vercel frontend URL.
-const corsOptions = {
-  origin: 'https://portfolio-frontend-91eun5vjp-rohits-projects-005daf34.vercel.app/', 
-  optionsSuccessStatus: 200
-};
-app.use(cors(corsOptions));
-// --------------------
+// CORS
+app.use(cors({ origin: process.env.FRONTEND_URL || "http://localhost:3000" }));
 
+// JSON parsing
 app.use(express.json());
 
-// Connect to MongoDB
+// MongoDB connection
 mongoose.connect(process.env.MONGO_URI, {
   useNewUrlParser: true,
-  useUnifiedTopology: true,
+  useUnifiedTopology: true
 })
-.then(() => console.log('MongoDB Connected...'))
-.catch(err => console.error(err));
+.then(() => console.log("✅ MongoDB Connected"))
+.catch(err => console.error("❌ MongoDB connection error:", err));
 
-// Use API routes
-app.use('/api', apiRoutes);
+// Routes
+app.use("/api", apiRoutes);
+app.use("/api", contactRoutes);
 
-// Start the server
-app.listen(PORT, () => console.log(`Server is running on port ${PORT}`));
+// Start server
+app.listen(PORT, () => console.log(`🚀 Server running on port ${PORT}`));

@@ -1,40 +1,45 @@
-import mongoose from 'mongoose';
-import dotenv from 'dotenv';
-import Project from './models/Project.js';
+import mongoose from "mongoose";
+import dotenv from "dotenv";
+import Project from "./models/Project.js";
 
 dotenv.config();
 
-const sampleProjects = [
+const projects = [
   {
-    title: 'Portfolio Website',
-    description: 'A personal portfolio website built with MERN stack.',
-    link: 'https://example.com/portfolio'
+    title: "Financial Sentiment Analysis",
+    description: "NLP system analyzing financial news sentiment.",
+    longDescription: "This project uses NLP to analyze financial news and predict sentiment (positive, neutral, negative). Trained on labeled datasets and served via Flask API.",
+    tech: ["Python", "NLTK", "Scikit-learn", "Pandas", "Flask"],
+    githubLink: "https://github.com/rohit22110423/financial-sentiment-analysis",
+    liveLink: ""
   },
   {
-    title: 'E-commerce App',
-    description: 'Full-stack e-commerce application with payment integration.',
-    link: 'https://example.com/ecommerce'
-  },
-  {
-    title: 'Task Manager',
-    description: 'A simple task management app using React and Node.js.',
-    link: 'https://example.com/tasks'
+    title: "AI Text Summarizer",
+    description: "Summarizes long documents using NLP.",
+    longDescription: "Users can paste text or upload PDFs; backend generates concise summaries. Built with MERN stack and NLP extractive models.",
+    tech: ["MongoDB", "Express", "React", "Node.js", "NLP"],
+    githubLink: "https://github.com/rohit22110423/ai-text-summarizer",
+    liveLink: "https://ai-text-summarizer.vercel.app"
   }
 ];
 
-const seedDB = async () => {
+const seedDatabase = async () => {
   try {
-    await mongoose.connect(process.env.MONGO_URI);
-    console.log('Connected to MongoDB');
+    await mongoose.connect(process.env.MONGO_URI, { useNewUrlParser: true, useUnifiedTopology: true });
 
-    await Project.deleteMany(); // Clear existing
-    await Project.insertMany(sampleProjects);
-    console.log('Sample projects added');
+    const count = await Project.countDocuments();
+    if (count === 0) {
+      await Project.insertMany(projects);
+      console.log("Database seeded with default projects!");
+    } else {
+      console.log("Projects already exist, skipping seed.");
+    }
 
     mongoose.connection.close();
   } catch (err) {
-    console.error(err);
+    console.error("Error seeding database:", err);
+    mongoose.connection.close();
   }
 };
 
-seedDB();
+seedDatabase();
